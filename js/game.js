@@ -6,6 +6,10 @@ class Game {
     this.state = CONFIG.STATES.MENU;
     this.lastTime = 0;
     this.elapsedTime = 0;
+    this.player = new PlayerShip(
+      CONFIG.CANVAS_WIDTH / 2,
+      CONFIG.CANVAS_HEIGHT / 2
+    );
     this.loop = this.loop.bind(this);
   }
 
@@ -40,6 +44,10 @@ class Game {
       if (Input.wasPressed("Enter")) {
         this.state = CONFIG.STATES.PLAYING;
         this.elapsedTime = 0;
+        this.player.reset(
+          CONFIG.CANVAS_WIDTH / 2,
+          CONFIG.CANVAS_HEIGHT / 2
+        );
       }
       return;
     }
@@ -50,6 +58,7 @@ class Game {
         return;
       }
       this.elapsedTime += dt;
+      this.player.update(dt);
       return;
     }
 
@@ -106,22 +115,16 @@ class Game {
 
   renderPlayingScreen() {
     const { ctx } = this;
-    ctx.fillStyle = CONFIG.COLORS.TITLE;
-    ctx.font = "bold 28px system-ui, -apple-system, sans-serif";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText(
-      "PLAYING",
-      CONFIG.CANVAS_WIDTH / 2,
-      CONFIG.CANVAS_HEIGHT / 2 - 20
-    );
+    this.player.render(ctx);
 
     ctx.fillStyle = CONFIG.COLORS.SUBTEXT;
-    ctx.font = "18px system-ui, -apple-system, sans-serif";
+    ctx.font = "16px system-ui, -apple-system, sans-serif";
+    ctx.textAlign = "left";
+    ctx.textBaseline = "top";
     ctx.fillText(
-      `Time: ${this.elapsedTime.toFixed(1)}s  |  Press P to Pause`,
-      CONFIG.CANVAS_WIDTH / 2,
-      CONFIG.CANVAS_HEIGHT / 2 + 24
+      `Time: ${this.elapsedTime.toFixed(1)}s  |  Move: WASD / Arrows  |  P: Pause`,
+      16,
+      16
     );
   }
 

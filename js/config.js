@@ -4,6 +4,10 @@ const CONFIG = {
   TITLE: "ORB COLLECTOR",
   TOTAL_LEVELS: 5,
   MAX_DELTA_TIME: 0.033,
+  PLAYER: {
+    RADIUS: 12,
+    SPEED: 220
+  },
   STATES: {
     MENU: "MENU",
     PLAYING: "PLAYING",
@@ -16,6 +20,8 @@ const CONFIG = {
     TITLE: "#e8eefc",
     SUBTEXT: "#9fb3d9",
     ACCENT: "#5ce1e6",
+    PLAYER: "#5ce1e6",
+    PLAYER_OUTLINE: "#ffffff",
     OVERLAY: "rgba(11, 16, 32, 0.72)"
   }
 };

@@ -1,2 +1,77 @@
-// Phase 1: Entity definitions will be added in later phases.
-const Entities = {};
+class PlayerShip {
+  constructor(x, y) {
+    this.x = x;
+    this.y = y;
+    this.radius = CONFIG.PLAYER.RADIUS;
+    this.speed = CONFIG.PLAYER.SPEED;
+    this.angle = -Math.PI / 2;
+  }
+
+  reset(x, y) {
+    this.x = x;
+    this.y = y;
+    this.angle = -Math.PI / 2;
+  }
+
+  update(dt) {
+    let dx = 0;
+    let dy = 0;
+
+    if (Input.isDown("KeyA") || Input.isDown("ArrowLeft")) {
+      dx -= 1;
+    }
+    if (Input.isDown("KeyD") || Input.isDown("ArrowRight")) {
+      dx += 1;
+    }
+    if (Input.isDown("KeyW") || Input.isDown("ArrowUp")) {
+      dy -= 1;
+    }
+    if (Input.isDown("KeyS") || Input.isDown("ArrowDown")) {
+      dy += 1;
+    }
+
+    if (dx !== 0 || dy !== 0) {
+      const length = Math.hypot(dx, dy);
+      dx /= length;
+      dy /= length;
+
+      this.x += dx * this.speed * dt;
+      this.y += dy * this.speed * dt;
+      this.angle = Math.atan2(dy, dx);
+    }
+
+    this.x = Math.max(
+      this.radius,
+      Math.min(CONFIG.CANVAS_WIDTH - this.radius, this.x)
+    );
+    this.y = Math.max(
+      this.radius,
+      Math.min(CONFIG.CANVAS_HEIGHT - this.radius, this.y)
+    );
+  }
+
+  render(ctx) {
+    ctx.save();
+    ctx.translate(this.x, this.y);
+    ctx.rotate(this.angle);
+
+    ctx.beginPath();
+    ctx.moveTo(this.radius, 0);
+    ctx.lineTo(-this.radius * 0.8, -this.radius * 0.75);
+    ctx.lineTo(-this.radius * 0.45, 0);
+    ctx.lineTo(-this.radius * 0.8, this.radius * 0.75);
+    ctx.closePath();
+
+    ctx.fillStyle = CONFIG.COLORS.PLAYER;
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = CONFIG.COLORS.PLAYER_OUTLINE;
+    ctx.stroke();
+
+    ctx.restore();
+  }
+}
+
+const Entities = {
+  PlayerShip
+};
