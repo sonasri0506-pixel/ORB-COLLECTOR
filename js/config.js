@@ -1,0 +1,10 @@
+const CONFIG = {
+  CANVAS_WIDTH: 960,
+  CANVAS_HEIGHT: 600,
+  TITLE: "ORB COLLECTOR",
+  TOTAL_LEVELS: 5,
+  COLORS: {
+    BACKGROUND: "#10172b",
+    TITLE: "#e8eefc"
+  }
+};
