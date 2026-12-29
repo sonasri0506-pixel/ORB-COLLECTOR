@@ -3,8 +3,19 @@ const CONFIG = {
   CANVAS_HEIGHT: 600,
   TITLE: "ORB COLLECTOR",
   TOTAL_LEVELS: 5,
+  MAX_DELTA_TIME: 0.033,
+  STATES: {
+    MENU: "MENU",
+    PLAYING: "PLAYING",
+    PAUSED: "PAUSED",
+    WIN: "WIN",
+    LOSE: "LOSE"
+  },
   COLORS: {
     BACKGROUND: "#10172b",
-    TITLE: "#e8eefc"
+    TITLE: "#e8eefc",
+    SUBTEXT: "#9fb3d9",
+    ACCENT: "#5ce1e6",
+    OVERLAY: "rgba(11, 16, 32, 0.72)"
   }
 };
