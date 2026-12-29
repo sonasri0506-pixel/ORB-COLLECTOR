@@ -134,5 +134,85 @@ const Levels = [
         { orbitRadius: 225, angle: (Math.PI * 3) / 2, angularSpeed: 1.0 }
       ]
     ]
+  },
+  {
+    level: 5,
+    timeLimit: 75,
+    dualTargetWindow: 4,
+    hint: "Finale: 6 linked pairs, pulsing core, and 3 moving blockers!",
+    hazard: {
+      minRadius: 40,
+      maxRadius: 80,
+      cycleDuration: 4,
+      warningDuration: 0.7
+    },
+    walls: [
+      { x: 250, y: 250, width: 22, height: 100 },
+      { x: 688, y: 250, width: 22, height: 100 }
+    ],
+    movingBlockers: [
+      {
+        x: 340,
+        y: 95,
+        width: 100,
+        height: 22,
+        vx: 160,
+        vy: 0,
+        minX: 220,
+        maxX: 740,
+        minY: 95,
+        maxY: 117
+      },
+      {
+        x: 520,
+        y: 483,
+        width: 100,
+        height: 22,
+        vx: -160,
+        vy: 0,
+        minX: 220,
+        maxX: 740,
+        minY: 483,
+        maxY: 505
+      },
+      {
+        x: 740,
+        y: 200,
+        width: 22,
+        height: 90,
+        vx: 0,
+        vy: 150,
+        minX: 740,
+        maxX: 762,
+        minY: 130,
+        maxY: 470
+      }
+    ],
+    steps: [
+      [
+        { orbitRadius: 120, angle: 0, angularSpeed: 1.15 },
+        { orbitRadius: 120, angle: Math.PI, angularSpeed: 1.15 }
+      ],
+      [
+        { orbitRadius: 150, angle: Math.PI / 4, angularSpeed: -1.15 },
+        { orbitRadius: 150, angle: (Math.PI * 5) / 4, angularSpeed: -1.15 }
+      ],
+      [
+        { orbitRadius: 180, angle: Math.PI / 2, angularSpeed: 1.2 },
+        { orbitRadius: 180, angle: (Math.PI * 3) / 2, angularSpeed: 1.2 }
+      ],
+      [
+        { orbitRadius: 200, angle: Math.PI / 3, angularSpeed: -1.2 },
+        { orbitRadius: 200, angle: (Math.PI * 4) / 3, angularSpeed: -1.2 }
+      ],
+      [
+        { orbitRadius: 220, angle: 0, angularSpeed: 1.25 },
+        { orbitRadius: 220, angle: Math.PI, angularSpeed: 1.25 }
+      ],
+      [
+        { orbitRadius: 230, angle: Math.PI / 6, angularSpeed: -1.3 },
+        { orbitRadius: 230, angle: (Math.PI * 7) / 6, angularSpeed: -1.3 }
+      ]
+    ]
   }
 ];
