@@ -20,5 +20,43 @@ const Levels = [
         { orbitRadius: 210, angle: (Math.PI * 3) / 2, angularSpeed: -0.95 }
       ]
     ]
+  },
+  {
+    level: 2,
+    timeLimit: 60,
+    dualTargetWindow: 4,
+    hint: "Collect each linked pair within 4s or the pair respawns!",
+    walls: [
+      { x: 260, y: 180, width: 22, height: 90 },
+      { x: 678, y: 330, width: 22, height: 90 }
+    ],
+    movingBlockers: [
+      {
+        x: 360,
+        y: 120,
+        width: 110,
+        height: 22,
+        vx: 140,
+        vy: 0,
+        minX: 220,
+        maxX: 740,
+        minY: 120,
+        maxY: 142
+      }
+    ],
+    steps: [
+      [
+        { orbitRadius: 125, angle: 0, angularSpeed: 1.05 },
+        { orbitRadius: 125, angle: Math.PI, angularSpeed: 1.05 }
+      ],
+      [
+        { orbitRadius: 175, angle: Math.PI / 3, angularSpeed: -1.1 },
+        { orbitRadius: 175, angle: (Math.PI * 4) / 3, angularSpeed: -1.1 }
+      ],
+      [
+        { orbitRadius: 220, angle: Math.PI / 2, angularSpeed: 1.15 },
+        { orbitRadius: 220, angle: (Math.PI * 3) / 2, angularSpeed: 1.15 }
+      ]
+    ]
   }
 ];

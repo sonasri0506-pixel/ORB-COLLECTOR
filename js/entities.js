@@ -297,10 +297,44 @@ class Wall {
   }
 }
 
+class MovingBlocker extends Wall {
+  constructor(x, y, width, height, vx, vy, minX, maxX, minY, maxY) {
+    super(x, y, width, height);
+    this.vx = vx;
+    this.vy = vy;
+    this.minX = minX;
+    this.maxX = maxX;
+    this.minY = minY;
+    this.maxY = maxY;
+  }
+
+  update(dt) {
+    this.x += this.vx * dt;
+    this.y += this.vy * dt;
+
+    if (this.x < this.minX) {
+      this.x = this.minX;
+      this.vx = Math.abs(this.vx);
+    } else if (this.x + this.width > this.maxX) {
+      this.x = this.maxX - this.width;
+      this.vx = -Math.abs(this.vx);
+    }
+
+    if (this.y < this.minY) {
+      this.y = this.minY;
+      this.vy = Math.abs(this.vy);
+    } else if (this.y + this.height > this.maxY) {
+      this.y = this.maxY - this.height;
+      this.vy = -Math.abs(this.vy);
+    }
+  }
+}
+
 const Entities = {
   PlayerShip,
   Hazard,
   Orb,
   FloatingText,
-  Wall
+  Wall,
+  MovingBlocker
 };

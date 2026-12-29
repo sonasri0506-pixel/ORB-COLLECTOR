@@ -12,6 +12,7 @@ class Game {
     this.lives = CONFIG.PLAYER.LIVES;
     this.currentStepIndex = 0;
     this.levelConfig = Levels[0];
+    this.pairTimer = null;
     this.player = new PlayerShip(
       CONFIG.PLAYER.START_X,
       CONFIG.PLAYER.START_Y
@@ -47,9 +48,25 @@ class Game {
   }
 
   createWallsFromLevel(levelConfig) {
-    return levelConfig.walls.map(
+    const staticWalls = (levelConfig.walls || []).map(
       (w) => new Wall(w.x, w.y, w.width, w.height)
     );
+    const movingBlockers = (levelConfig.movingBlockers || []).map(
+      (b) =>
+        new MovingBlocker(
+          b.x,
+          b.y,
+          b.width,
+          b.height,
+          b.vx,
+          b.vy,
+          b.minX,
+          b.maxX,
+          b.minY,
+          b.maxY
+        )
+    );
+    return staticWalls.concat(movingBlockers);
   }
 
   init() {
@@ -82,6 +99,7 @@ class Game {
     this.level = levelNumber;
     this.levelConfig = this.getLevelConfig(levelNumber);
     this.currentStepIndex = 0;
+    this.pairTimer = null;
 
     if (resetScore) {
       this.score = 0;
@@ -117,6 +135,11 @@ class Game {
         this.state = CONFIG.STATES.LOSE;
         return;
       }
+      for (const wall of this.walls) {
+        if (typeof wall.update === "function") {
+          wall.update(dt);
+        }
+      }
       this.player.update(dt, this.walls);
       this.hazard.update(dt);
       for (const orb of this.orbs) {
@@ -127,6 +150,32 @@ class Game {
           this.floatingTexts.push(
             new FloatingText(orb.x, orb.y, `+${CONFIG.ORB.POINTS}`)
           );
+          if (this.levelConfig.dualTargetWindow && this.pairTimer === null) {
+            this.pairTimer = this.levelConfig.dualTargetWindow;
+          }
+        }
+      }
+
+      if (this.levelConfig.dualTargetWindow && this.pairTimer !== null) {
+        const anyCollected = this.orbs.some((orb) => orb.collected);
+        const allCollected = this.orbs.every((orb) => orb.collected);
+        if (anyCollected && !allCollected) {
+          this.pairTimer -= dt;
+          if (this.pairTimer <= 0) {
+            this.pairTimer = null;
+            for (const orb of this.orbs) {
+              orb.collected = false;
+            }
+            this.floatingTexts.push(
+              new FloatingText(
+                CONFIG.CANVAS_WIDTH / 2,
+                CONFIG.CANVAS_HEIGHT / 2 - 65,
+                "PAIR RESPAWNED!"
+              )
+            );
+          }
+        } else {
+          this.pairTimer = null;
         }
       }
 
@@ -150,6 +199,7 @@ class Game {
       }
 
       if (this.orbs.every((orb) => orb.collected)) {
+        this.pairTimer = null;
         if (this.currentStepIndex + 1 < this.levelConfig.steps.length) {
           this.currentStepIndex += 1;
           this.orbs = this.createOrbsFromStep(
@@ -273,12 +323,15 @@ class Game {
       orbsLeft += this.levelConfig.steps[s].length;
     }
 
+    const pairStatus =
+      this.pairTimer !== null ? `  |  Pair: ${this.pairTimer.toFixed(1)}s` : "";
+
     ctx.fillStyle = CONFIG.COLORS.SUBTEXT;
     ctx.font = "16px system-ui, -apple-system, sans-serif";
     ctx.textAlign = "left";
     ctx.textBaseline = "top";
     ctx.fillText(
-      `Level: ${this.level}/${CONFIG.TOTAL_LEVELS}  |  Score: ${this.score}  |  Orbs Left: ${orbsLeft}  |  Lives: ${this.lives}  |  Time: ${Math.ceil(this.timeLeft)}s`,
+      `Level: ${this.level}/${CONFIG.TOTAL_LEVELS}  |  Score: ${this.score}  |  Orbs Left: ${orbsLeft}  |  Lives: ${this.lives}  |  Time: ${Math.ceil(this.timeLeft)}s${pairStatus}`,
       16,
       16
     );
