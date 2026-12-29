@@ -10,6 +10,8 @@ class Game {
     this.score = 0;
     this.levelStartScore = 0;
     this.lives = CONFIG.PLAYER.LIVES;
+    this.currentStepIndex = 0;
+    this.levelConfig = Levels[0];
     this.player = new PlayerShip(
       CONFIG.PLAYER.START_X,
       CONFIG.PLAYER.START_Y
@@ -19,39 +21,35 @@ class Game {
       CONFIG.CANVAS_HEIGHT / 2,
       CONFIG.HAZARD.RADIUS
     );
-    this.orbs = this.createOrbs();
-    this.walls = this.createWalls();
+    this.orbs = [];
+    this.walls = [];
     this.floatingTexts = [];
     this.loop = this.loop.bind(this);
   }
 
-  createWalls() {
-    return [
-      new Wall(220, 140, 28, 120),
-      new Wall(712, 340, 28, 120),
-      new Wall(390, 90, 180, 24),
-      new Wall(390, 486, 180, 24)
-    ];
+  getLevelConfig(levelNumber) {
+    return Levels[levelNumber - 1] || Levels[0];
   }
 
-  createOrbs() {
+  createOrbsFromStep(stepOrbs) {
     const centerX = CONFIG.CANVAS_WIDTH / 2;
     const centerY = CONFIG.CANVAS_HEIGHT / 2;
-    const count = CONFIG.ORB.COUNT;
-    const minR = CONFIG.ORB.MIN_ORBIT_RADIUS;
-    const maxR = CONFIG.ORB.MAX_ORBIT_RADIUS;
-    const orbs = [];
+    return stepOrbs.map(
+      (orbData) =>
+        new Orb(
+          centerX,
+          centerY,
+          orbData.orbitRadius,
+          orbData.angle,
+          orbData.angularSpeed
+        )
+    );
+  }
 
-    for (let i = 0; i < count; i++) {
-      const t = count > 1 ? i / (count - 1) : 0;
-      const orbitRadius = minR + t * (maxR - minR);
-      const angle = (i * Math.PI * 2) / count;
-      const direction = i % 2 === 0 ? 1 : -1;
-      const angularSpeed = direction * (CONFIG.ORB.BASE_ANGULAR_SPEED - i * 0.12);
-      orbs.push(new Orb(centerX, centerY, orbitRadius, angle, angularSpeed));
-    }
-
-    return orbs;
+  createWallsFromLevel(levelConfig) {
+    return levelConfig.walls.map(
+      (w) => new Wall(w.x, w.y, w.width, w.height)
+    );
   }
 
   init() {
@@ -82,18 +80,21 @@ class Game {
 
   startLevel(levelNumber, resetScore = false) {
     this.level = levelNumber;
+    this.levelConfig = this.getLevelConfig(levelNumber);
+    this.currentStepIndex = 0;
+
     if (resetScore) {
       this.score = 0;
       this.levelStartScore = 0;
     } else {
       this.score = this.levelStartScore;
     }
-    this.timeLeft = CONFIG.LEVEL_TIME_LIMIT;
+    this.timeLeft = this.levelConfig.timeLimit || CONFIG.LEVEL_TIME_LIMIT;
     this.lives = CONFIG.PLAYER.LIVES;
     this.player.reset(CONFIG.PLAYER.START_X, CONFIG.PLAYER.START_Y, 0);
     this.hazard.reset();
-    this.orbs = this.createOrbs();
-    this.walls = this.createWalls();
+    this.orbs = this.createOrbsFromStep(this.levelConfig.steps[0]);
+    this.walls = this.createWallsFromLevel(this.levelConfig);
     this.floatingTexts = [];
     this.state = CONFIG.STATES.PLAYING;
   }
@@ -149,7 +150,14 @@ class Game {
       }
 
       if (this.orbs.every((orb) => orb.collected)) {
-        this.state = CONFIG.STATES.WIN;
+        if (this.currentStepIndex + 1 < this.levelConfig.steps.length) {
+          this.currentStepIndex += 1;
+          this.orbs = this.createOrbsFromStep(
+            this.levelConfig.steps[this.currentStepIndex]
+          );
+        } else {
+          this.state = CONFIG.STATES.WIN;
+        }
       }
       return;
     }
@@ -260,7 +268,10 @@ class Game {
       text.render(ctx);
     }
 
-    const orbsLeft = this.orbs.filter((orb) => !orb.collected).length;
+    let orbsLeft = this.orbs.filter((orb) => !orb.collected).length;
+    for (let s = this.currentStepIndex + 1; s < this.levelConfig.steps.length; s++) {
+      orbsLeft += this.levelConfig.steps[s].length;
+    }
 
     ctx.fillStyle = CONFIG.COLORS.SUBTEXT;
     ctx.font = "16px system-ui, -apple-system, sans-serif";
@@ -271,6 +282,18 @@ class Game {
       16,
       16
     );
+
+    const hintText =
+      this.currentStepIndex > 0 && this.levelConfig.step2Hint
+        ? this.levelConfig.step2Hint
+        : this.levelConfig.hint;
+    if (hintText) {
+      ctx.fillStyle = CONFIG.COLORS.SUBTEXT;
+      ctx.font = "14px system-ui, -apple-system, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "bottom";
+      ctx.fillText(hintText, CONFIG.CANVAS_WIDTH / 2, CONFIG.CANVAS_HEIGHT - 14);
+    }
   }
 
   renderCenteredScreen(title, subtitle, hint = "") {
