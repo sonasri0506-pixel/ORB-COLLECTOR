@@ -18,9 +18,14 @@ const CONFIG = {
   ORB: {
     RADIUS: 9,
     COUNT: 4,
+    POINTS: 100,
     MIN_ORBIT_RADIUS: 110,
     MAX_ORBIT_RADIUS: 230,
     BASE_ANGULAR_SPEED: 1.1
+  },
+  FLOATING_TEXT: {
+    DURATION: 0.75,
+    RISE_SPEED: 36
   },
   STATES: {
     MENU: "MENU",

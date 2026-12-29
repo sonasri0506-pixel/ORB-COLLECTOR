@@ -6,6 +6,7 @@ class Game {
     this.state = CONFIG.STATES.MENU;
     this.lastTime = 0;
     this.elapsedTime = 0;
+    this.score = 0;
     this.player = new PlayerShip(
       CONFIG.PLAYER.START_X,
       CONFIG.PLAYER.START_Y
@@ -16,6 +17,7 @@ class Game {
       CONFIG.HAZARD.RADIUS
     );
     this.orbs = this.createOrbs();
+    this.floatingTexts = [];
     this.loop = this.loop.bind(this);
   }
 
@@ -70,12 +72,14 @@ class Game {
       if (Input.wasPressed("Enter")) {
         this.state = CONFIG.STATES.PLAYING;
         this.elapsedTime = 0;
+        this.score = 0;
         this.player.reset(
           CONFIG.PLAYER.START_X,
           CONFIG.PLAYER.START_Y
         );
         this.hazard.reset();
         this.orbs = this.createOrbs();
+        this.floatingTexts = [];
       }
       return;
     }
@@ -90,10 +94,27 @@ class Game {
       this.hazard.update(dt);
       for (const orb of this.orbs) {
         orb.update(dt);
+        if (orb.collidesWith(this.player)) {
+          orb.collected = true;
+          this.score += CONFIG.ORB.POINTS;
+          this.floatingTexts.push(
+            new FloatingText(orb.x, orb.y, `+${CONFIG.ORB.POINTS}`)
+          );
+        }
       }
+
+      for (const text of this.floatingTexts) {
+        text.update(dt);
+      }
+      this.floatingTexts = this.floatingTexts.filter((text) => !text.isExpired());
 
       if (this.hazard.collidesWith(this.player)) {
         this.state = CONFIG.STATES.LOSE;
+        return;
+      }
+
+      if (this.orbs.every((orb) => orb.collected)) {
+        this.state = CONFIG.STATES.WIN;
       }
       return;
     }
@@ -159,13 +180,16 @@ class Game {
       orb.render(ctx);
     }
     this.player.render(ctx);
+    for (const text of this.floatingTexts) {
+      text.render(ctx);
+    }
 
     ctx.fillStyle = CONFIG.COLORS.SUBTEXT;
     ctx.font = "16px system-ui, -apple-system, sans-serif";
     ctx.textAlign = "left";
     ctx.textBaseline = "top";
     ctx.fillText(
-      `Time: ${this.elapsedTime.toFixed(1)}s  |  Move: WASD / Arrows  |  P: Pause`,
+      `Score: ${this.score}  |  Time: ${this.elapsedTime.toFixed(1)}s  |  Move: WASD / Arrows  |  P: Pause`,
       16,
       16
     );

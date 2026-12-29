@@ -51,6 +51,9 @@ class PlayerShip {
   }
 
   render(ctx) {
+    if (this.collected) {
+      return;
+    }
     ctx.save();
     ctx.translate(this.x, this.y);
     ctx.rotate(this.angle);
@@ -124,17 +127,34 @@ class Orb {
     this.angle = angle;
     this.angularSpeed = angularSpeed;
     this.radius = CONFIG.ORB.RADIUS;
+    this.collected = false;
     this.x = centerX + Math.cos(angle) * orbitRadius;
     this.y = centerY + Math.sin(angle) * orbitRadius;
   }
 
   update(dt) {
+    if (this.collected) {
+      return;
+    }
     this.angle += this.angularSpeed * dt;
     this.x = this.centerX + Math.cos(this.angle) * this.orbitRadius;
     this.y = this.centerY + Math.sin(this.angle) * this.orbitRadius;
   }
 
+  collidesWith(entity) {
+    if (this.collected) {
+      return false;
+    }
+    const dx = entity.x - this.x;
+    const dy = entity.y - this.y;
+    const combinedRadius = this.radius + entity.radius;
+    return dx * dx + dy * dy <= combinedRadius * combinedRadius;
+  }
+
   renderOrbitRing(ctx) {
+    if (this.collected) {
+      return;
+    }
     ctx.save();
     ctx.beginPath();
     ctx.arc(this.centerX, this.centerY, this.orbitRadius, 0, Math.PI * 2);
@@ -145,6 +165,9 @@ class Orb {
   }
 
   render(ctx) {
+    if (this.collected) {
+      return;
+    }
     ctx.save();
     ctx.beginPath();
     ctx.arc(this.x, this.y, this.radius + 4, 0, Math.PI * 2);
@@ -162,8 +185,40 @@ class Orb {
   }
 }
 
+class FloatingText {
+  constructor(x, y, text) {
+    this.x = x;
+    this.y = y;
+    this.text = text;
+    this.life = CONFIG.FLOATING_TEXT.DURATION;
+    this.maxLife = CONFIG.FLOATING_TEXT.DURATION;
+  }
+
+  update(dt) {
+    this.life -= dt;
+    this.y -= CONFIG.FLOATING_TEXT.RISE_SPEED * dt;
+  }
+
+  isExpired() {
+    return this.life <= 0;
+  }
+
+  render(ctx) {
+    const alpha = Math.max(0, this.life / this.maxLife);
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = CONFIG.COLORS.ORB_CORE;
+    ctx.font = "bold 16px system-ui, -apple-system, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(this.text, this.x, this.y);
+    ctx.restore();
+  }
+}
+
 const Entities = {
   PlayerShip,
   Hazard,
-  Orb
+  Orb,
+  FloatingText
 };
