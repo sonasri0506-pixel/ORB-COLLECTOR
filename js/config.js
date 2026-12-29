@@ -15,6 +15,13 @@ const CONFIG = {
     PULSE_SPEED: 4,
     PULSE_AMPLITUDE: 4
   },
+  ORB: {
+    RADIUS: 9,
+    COUNT: 4,
+    MIN_ORBIT_RADIUS: 110,
+    MAX_ORBIT_RADIUS: 230,
+    BASE_ANGULAR_SPEED: 1.1
+  },
   STATES: {
     MENU: "MENU",
     PLAYING: "PLAYING",
@@ -31,6 +38,9 @@ const CONFIG = {
     PLAYER_OUTLINE: "#ffffff",
     HAZARD_CORE: "#ff4d6d",
     HAZARD_GLOW: "rgba(255, 77, 109, 0.35)",
+    ORB_CORE: "#ffd166",
+    ORB_GLOW: "rgba(255, 209, 102, 0.3)",
+    ORBIT_RING: "rgba(159, 179, 217, 0.15)",
     OVERLAY: "rgba(11, 16, 32, 0.72)"
   }
 };

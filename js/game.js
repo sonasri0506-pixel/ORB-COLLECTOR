@@ -15,7 +15,28 @@ class Game {
       CONFIG.CANVAS_HEIGHT / 2,
       CONFIG.HAZARD.RADIUS
     );
+    this.orbs = this.createOrbs();
     this.loop = this.loop.bind(this);
+  }
+
+  createOrbs() {
+    const centerX = CONFIG.CANVAS_WIDTH / 2;
+    const centerY = CONFIG.CANVAS_HEIGHT / 2;
+    const count = CONFIG.ORB.COUNT;
+    const minR = CONFIG.ORB.MIN_ORBIT_RADIUS;
+    const maxR = CONFIG.ORB.MAX_ORBIT_RADIUS;
+    const orbs = [];
+
+    for (let i = 0; i < count; i++) {
+      const t = count > 1 ? i / (count - 1) : 0;
+      const orbitRadius = minR + t * (maxR - minR);
+      const angle = (i * Math.PI * 2) / count;
+      const direction = i % 2 === 0 ? 1 : -1;
+      const angularSpeed = direction * (CONFIG.ORB.BASE_ANGULAR_SPEED - i * 0.12);
+      orbs.push(new Orb(centerX, centerY, orbitRadius, angle, angularSpeed));
+    }
+
+    return orbs;
   }
 
   init() {
@@ -54,6 +75,7 @@ class Game {
           CONFIG.PLAYER.START_Y
         );
         this.hazard.reset();
+        this.orbs = this.createOrbs();
       }
       return;
     }
@@ -66,6 +88,9 @@ class Game {
       this.elapsedTime += dt;
       this.player.update(dt);
       this.hazard.update(dt);
+      for (const orb of this.orbs) {
+        orb.update(dt);
+      }
 
       if (this.hazard.collidesWith(this.player)) {
         this.state = CONFIG.STATES.LOSE;
@@ -126,7 +151,13 @@ class Game {
 
   renderPlayingScreen() {
     const { ctx } = this;
+    for (const orb of this.orbs) {
+      orb.renderOrbitRing(ctx);
+    }
     this.hazard.render(ctx);
+    for (const orb of this.orbs) {
+      orb.render(ctx);
+    }
     this.player.render(ctx);
 
     ctx.fillStyle = CONFIG.COLORS.SUBTEXT;

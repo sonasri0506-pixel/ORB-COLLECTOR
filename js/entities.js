@@ -116,7 +116,54 @@ class Hazard {
   }
 }
 
+class Orb {
+  constructor(centerX, centerY, orbitRadius, angle, angularSpeed) {
+    this.centerX = centerX;
+    this.centerY = centerY;
+    this.orbitRadius = orbitRadius;
+    this.angle = angle;
+    this.angularSpeed = angularSpeed;
+    this.radius = CONFIG.ORB.RADIUS;
+    this.x = centerX + Math.cos(angle) * orbitRadius;
+    this.y = centerY + Math.sin(angle) * orbitRadius;
+  }
+
+  update(dt) {
+    this.angle += this.angularSpeed * dt;
+    this.x = this.centerX + Math.cos(this.angle) * this.orbitRadius;
+    this.y = this.centerY + Math.sin(this.angle) * this.orbitRadius;
+  }
+
+  renderOrbitRing(ctx) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(this.centerX, this.centerY, this.orbitRadius, 0, Math.PI * 2);
+    ctx.strokeStyle = CONFIG.COLORS.ORBIT_RING;
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  render(ctx) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, this.radius + 4, 0, Math.PI * 2);
+    ctx.fillStyle = CONFIG.COLORS.ORB_GLOW;
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+    ctx.fillStyle = CONFIG.COLORS.ORB_CORE;
+    ctx.fill();
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = "#fff3cc";
+    ctx.stroke();
+    ctx.restore();
+  }
+}
+
 const Entities = {
   PlayerShip,
-  Hazard
+  Hazard,
+  Orb
 };
