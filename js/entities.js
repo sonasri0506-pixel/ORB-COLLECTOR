@@ -13,7 +13,7 @@ class PlayerShip {
     this.angle = -Math.PI / 2;
   }
 
-  update(dt) {
+  update(dt, walls = []) {
     let dx = 0;
     let dy = 0;
 
@@ -36,7 +36,11 @@ class PlayerShip {
       dy /= length;
 
       this.x += dx * this.speed * dt;
+      this.resolveWallsX(walls);
+
       this.y += dy * this.speed * dt;
+      this.resolveWallsY(walls);
+
       this.angle = Math.atan2(dy, dx);
     }
 
@@ -48,6 +52,42 @@ class PlayerShip {
       this.radius,
       Math.min(CONFIG.CANVAS_HEIGHT - this.radius, this.y)
     );
+  }
+
+  resolveWallsX(walls) {
+    for (const wall of walls) {
+      if (!wall.intersectsCircle(this.x, this.y, this.radius)) {
+        continue;
+      }
+      const closestY = Math.max(wall.y, Math.min(this.y, wall.y + wall.height));
+      const dy = this.y - closestY;
+      const maxDx = Math.sqrt(Math.max(0, this.radius * this.radius - dy * dy));
+      const wallCenterX = wall.x + wall.width / 2;
+
+      if (this.x < wallCenterX) {
+        this.x = wall.x - maxDx;
+      } else {
+        this.x = wall.x + wall.width + maxDx;
+      }
+    }
+  }
+
+  resolveWallsY(walls) {
+    for (const wall of walls) {
+      if (!wall.intersectsCircle(this.x, this.y, this.radius)) {
+        continue;
+      }
+      const closestX = Math.max(wall.x, Math.min(this.x, wall.x + wall.width));
+      const dx = this.x - closestX;
+      const maxDy = Math.sqrt(Math.max(0, this.radius * this.radius - dx * dx));
+      const wallCenterY = wall.y + wall.height / 2;
+
+      if (this.y < wallCenterY) {
+        this.y = wall.y - maxDy;
+      } else {
+        this.y = wall.y + wall.height + maxDy;
+      }
+    }
   }
 
   render(ctx) {
@@ -216,9 +256,37 @@ class FloatingText {
   }
 }
 
+class Wall {
+  constructor(x, y, width, height) {
+    this.x = x;
+    this.y = y;
+    this.width = width;
+    this.height = height;
+  }
+
+  intersectsCircle(cx, cy, radius) {
+    const closestX = Math.max(this.x, Math.min(cx, this.x + this.width));
+    const closestY = Math.max(this.y, Math.min(cy, this.y + this.height));
+    const dx = cx - closestX;
+    const dy = cy - closestY;
+    return dx * dx + dy * dy < radius * radius;
+  }
+
+  render(ctx) {
+    ctx.save();
+    ctx.fillStyle = CONFIG.COLORS.WALL_FILL;
+    ctx.fillRect(this.x, this.y, this.width, this.height);
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = CONFIG.COLORS.WALL_STROKE;
+    ctx.strokeRect(this.x, this.y, this.width, this.height);
+    ctx.restore();
+  }
+}
+
 const Entities = {
   PlayerShip,
   Hazard,
   Orb,
-  FloatingText
+  FloatingText,
+  Wall
 };

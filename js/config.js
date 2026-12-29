@@ -46,6 +46,8 @@ const CONFIG = {
     ORB_CORE: "#ffd166",
     ORB_GLOW: "rgba(255, 209, 102, 0.3)",
     ORBIT_RING: "rgba(159, 179, 217, 0.15)",
+    WALL_FILL: "#243254",
+    WALL_STROKE: "#4c669e",
     OVERLAY: "rgba(11, 16, 32, 0.72)"
   }
 };

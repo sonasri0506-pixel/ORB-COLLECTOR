@@ -17,8 +17,18 @@ class Game {
       CONFIG.HAZARD.RADIUS
     );
     this.orbs = this.createOrbs();
+    this.walls = this.createWalls();
     this.floatingTexts = [];
     this.loop = this.loop.bind(this);
+  }
+
+  createWalls() {
+    return [
+      new Wall(220, 140, 28, 120),
+      new Wall(712, 340, 28, 120),
+      new Wall(390, 90, 180, 24),
+      new Wall(390, 486, 180, 24)
+    ];
   }
 
   createOrbs() {
@@ -90,7 +100,7 @@ class Game {
         return;
       }
       this.elapsedTime += dt;
-      this.player.update(dt);
+      this.player.update(dt, this.walls);
       this.hazard.update(dt);
       for (const orb of this.orbs) {
         orb.update(dt);
@@ -174,6 +184,9 @@ class Game {
     const { ctx } = this;
     for (const orb of this.orbs) {
       orb.renderOrbitRing(ctx);
+    }
+    for (const wall of this.walls) {
+      wall.render(ctx);
     }
     this.hazard.render(ctx);
     for (const orb of this.orbs) {
