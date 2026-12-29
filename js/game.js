@@ -7,6 +7,7 @@ class Game {
     this.lastTime = 0;
     this.elapsedTime = 0;
     this.score = 0;
+    this.lives = CONFIG.PLAYER.LIVES;
     this.player = new PlayerShip(
       CONFIG.PLAYER.START_X,
       CONFIG.PLAYER.START_Y
@@ -83,9 +84,11 @@ class Game {
         this.state = CONFIG.STATES.PLAYING;
         this.elapsedTime = 0;
         this.score = 0;
+        this.lives = CONFIG.PLAYER.LIVES;
         this.player.reset(
           CONFIG.PLAYER.START_X,
-          CONFIG.PLAYER.START_Y
+          CONFIG.PLAYER.START_Y,
+          0
         );
         this.hazard.reset();
         this.orbs = this.createOrbs();
@@ -118,9 +121,18 @@ class Game {
       }
       this.floatingTexts = this.floatingTexts.filter((text) => !text.isExpired());
 
-      if (this.hazard.collidesWith(this.player)) {
-        this.state = CONFIG.STATES.LOSE;
-        return;
+      if (!this.player.isInvulnerable() && this.hazard.collidesWith(this.player)) {
+        this.lives -= 1;
+        if (this.lives <= 0) {
+          this.lives = 0;
+          this.state = CONFIG.STATES.LOSE;
+          return;
+        }
+        this.player.reset(
+          CONFIG.PLAYER.START_X,
+          CONFIG.PLAYER.START_Y,
+          CONFIG.PLAYER.INVULNERABILITY_DURATION
+        );
       }
 
       if (this.orbs.every((orb) => orb.collected)) {
@@ -202,7 +214,7 @@ class Game {
     ctx.textAlign = "left";
     ctx.textBaseline = "top";
     ctx.fillText(
-      `Score: ${this.score}  |  Time: ${this.elapsedTime.toFixed(1)}s  |  Move: WASD / Arrows  |  P: Pause`,
+      `Lives: ${this.lives}  |  Score: ${this.score}  |  Time: ${this.elapsedTime.toFixed(1)}s  |  Move: WASD / Arrows  |  P: Pause`,
       16,
       16
     );

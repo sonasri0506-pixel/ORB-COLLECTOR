@@ -5,15 +5,25 @@ class PlayerShip {
     this.radius = CONFIG.PLAYER.RADIUS;
     this.speed = CONFIG.PLAYER.SPEED;
     this.angle = -Math.PI / 2;
+    this.invulnerableTimer = 0;
   }
 
-  reset(x, y) {
+  reset(x, y, invulnerableDuration = 0) {
     this.x = x;
     this.y = y;
     this.angle = -Math.PI / 2;
+    this.invulnerableTimer = invulnerableDuration;
+  }
+
+  isInvulnerable() {
+    return this.invulnerableTimer > 0;
   }
 
   update(dt, walls = []) {
+    if (this.invulnerableTimer > 0) {
+      this.invulnerableTimer = Math.max(0, this.invulnerableTimer - dt);
+    }
+
     let dx = 0;
     let dy = 0;
 
@@ -273,6 +283,10 @@ class Wall {
   }
 
   render(ctx) {
+    if (this.isInvulnerable() && Math.floor(this.invulnerableTimer * 12) % 2 === 0) {
+      return;
+    }
+
     ctx.save();
     ctx.fillStyle = CONFIG.COLORS.WALL_FILL;
     ctx.fillRect(this.x, this.y, this.width, this.height);

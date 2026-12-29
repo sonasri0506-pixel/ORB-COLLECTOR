@@ -8,7 +8,9 @@ const CONFIG = {
     RADIUS: 12,
     SPEED: 220,
     START_X: 120,
-    START_Y: 300
+    START_Y: 300,
+    LIVES: 3,
+    INVULNERABILITY_DURATION: 1.5
   },
   HAZARD: {
     RADIUS: 40,
