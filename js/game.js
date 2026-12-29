@@ -110,7 +110,7 @@ class Game {
     this.timeLeft = this.levelConfig.timeLimit || CONFIG.LEVEL_TIME_LIMIT;
     this.lives = CONFIG.PLAYER.LIVES;
     this.player.reset(CONFIG.PLAYER.START_X, CONFIG.PLAYER.START_Y, 0);
-    this.hazard.reset();
+    this.hazard.configure(this.levelConfig.hazard || null);
     this.orbs = this.createOrbsFromStep(this.levelConfig.steps[0]);
     this.walls = this.createWallsFromLevel(this.levelConfig);
     this.floatingTexts = [];

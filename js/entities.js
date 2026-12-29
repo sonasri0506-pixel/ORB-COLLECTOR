@@ -129,16 +129,54 @@ class Hazard {
   constructor(x, y, radius = CONFIG.HAZARD.RADIUS) {
     this.x = x;
     this.y = y;
+    this.baseRadius = radius;
     this.radius = radius;
     this.pulseTimer = 0;
+    this.cycleConfig = null;
+    this.cycleTime = 0;
+    this.showWarningRing = false;
+  }
+
+  configure(cycleConfig = null) {
+    this.cycleConfig = cycleConfig;
+    this.reset();
   }
 
   reset() {
     this.pulseTimer = 0;
+    this.cycleTime = 0;
+    this.showWarningRing = false;
+    this.radius = this.cycleConfig ? this.cycleConfig.minRadius : this.baseRadius;
   }
 
   update(dt) {
     this.pulseTimer += dt * CONFIG.HAZARD.PULSE_SPEED;
+
+    if (!this.cycleConfig) {
+      this.radius = this.baseRadius;
+      this.showWarningRing = false;
+      return;
+    }
+
+    const { minRadius, maxRadius, cycleDuration, warningDuration } =
+      this.cycleConfig;
+    this.cycleTime = (this.cycleTime + dt) % cycleDuration;
+
+    const halfCycle = cycleDuration / 2;
+    const growStart = halfCycle - warningDuration;
+
+    if (this.cycleTime < growStart) {
+      this.radius = minRadius;
+      this.showWarningRing = false;
+    } else if (this.cycleTime < halfCycle) {
+      this.radius = minRadius;
+      this.showWarningRing = true;
+    } else {
+      const expandProgress = (this.cycleTime - halfCycle) / halfCycle;
+      const wave = Math.sin(expandProgress * Math.PI);
+      this.radius = minRadius + (maxRadius - minRadius) * wave;
+      this.showWarningRing = false;
+    }
   }
 
   collidesWith(entity) {
@@ -153,6 +191,16 @@ class Hazard {
     const visualRadius = this.radius + pulseOffset;
 
     ctx.save();
+    if (this.showWarningRing && this.cycleConfig) {
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, this.cycleConfig.maxRadius, 0, Math.PI * 2);
+      ctx.strokeStyle = "rgba(255, 209, 102, 0.75)";
+      ctx.lineWidth = 2;
+      ctx.setLineDash([8, 6]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
     ctx.beginPath();
     ctx.arc(this.x, this.y, visualRadius + 8, 0, Math.PI * 2);
     ctx.fillStyle = CONFIG.COLORS.HAZARD_GLOW;

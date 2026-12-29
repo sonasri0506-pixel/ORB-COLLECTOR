@@ -58,5 +58,32 @@ const Levels = [
         { orbitRadius: 220, angle: (Math.PI * 3) / 2, angularSpeed: 1.15 }
       ]
     ]
+  },
+  {
+    level: 3,
+    timeLimit: 55,
+    hint: "Watch for the warning ring before the core expands!",
+    hazard: {
+      minRadius: 40,
+      maxRadius: 80,
+      cycleDuration: 4,
+      warningDuration: 0.7
+    },
+    walls: [
+      { x: 240, y: 140, width: 22, height: 100 },
+      { x: 698, y: 360, width: 22, height: 100 }
+    ],
+    steps: [
+      [
+        { orbitRadius: 120, angle: 0, angularSpeed: 1.1 },
+        { orbitRadius: 120, angle: Math.PI / 2, angularSpeed: 1.1 },
+        { orbitRadius: 120, angle: Math.PI, angularSpeed: 1.1 },
+        { orbitRadius: 120, angle: (Math.PI * 3) / 2, angularSpeed: 1.1 },
+        { orbitRadius: 205, angle: Math.PI / 4, angularSpeed: -0.95 },
+        { orbitRadius: 205, angle: (Math.PI * 3) / 4, angularSpeed: -0.95 },
+        { orbitRadius: 205, angle: (Math.PI * 5) / 4, angularSpeed: -0.95 },
+        { orbitRadius: 205, angle: (Math.PI * 7) / 4, angularSpeed: -0.95 }
+      ]
+    ]
   }
 ];
