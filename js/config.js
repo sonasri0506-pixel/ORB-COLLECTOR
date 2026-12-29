@@ -39,6 +39,7 @@ const CONFIG = {
   },
   STATES: {
     MENU: "MENU",
+    HELP: "HELP",
     PLAYING: "PLAYING",
     PAUSED: "PAUSED",
     WIN: "WIN",

@@ -1,3 +1,59 @@
+const Sound = {
+  ctx: null,
+
+  ensureContext() {
+    if (!this.ctx) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (AudioCtx) {
+        this.ctx = new AudioCtx();
+      }
+    }
+    if (this.ctx && this.ctx.state === "suspended") {
+      this.ctx.resume().catch(() => {});
+    }
+    return this.ctx;
+  },
+
+  playTone(freq, duration, type = "sine", volume = 0.12) {
+    try {
+      const ctx = this.ensureContext();
+      if (!ctx) {
+        return;
+      }
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, ctx.currentTime);
+      gain.gain.setValueAtTime(volume, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + duration);
+    } catch (error) {
+      // Ignore audio errors if blocked by browser autoplay policy.
+    }
+  },
+
+  action() {
+    this.playTone(440, 0.08, "triangle", 0.1);
+  },
+
+  success() {
+    this.playTone(660, 0.1, "sine", 0.12);
+  },
+
+  damage() {
+    this.playTone(160, 0.2, "sawtooth", 0.14);
+  },
+
+  win() {
+    this.playTone(523.25, 0.12, "triangle", 0.12);
+    setTimeout(() => this.playTone(659.25, 0.14, "triangle", 0.12), 90);
+    setTimeout(() => this.playTone(783.99, 0.2, "triangle", 0.12), 180);
+  }
+};
+
 class Game {
   constructor(canvas) {
     this.canvas = canvas;
@@ -205,15 +261,30 @@ class Game {
 
   update(dt) {
     if (this.state === CONFIG.STATES.MENU) {
+      if (Input.wasPressed("KeyH")) {
+        Sound.action();
+        this.state = CONFIG.STATES.HELP;
+        return;
+      }
       if (Input.wasPressed("Enter")) {
+        Sound.action();
         this.startLevel(1, true);
         return;
       }
       for (let i = 1; i <= CONFIG.TOTAL_LEVELS; i++) {
         if (Input.wasPressed(`Digit${i}`) && i <= this.unlockedLevel) {
+          Sound.action();
           this.startLevel(i, true);
           return;
         }
+      }
+      return;
+    }
+
+    if (this.state === CONFIG.STATES.HELP) {
+      if (Input.wasPressed("KeyH") || Input.wasPressed("Escape") || Input.wasPressed("Enter")) {
+        Sound.action();
+        this.state = CONFIG.STATES.MENU;
       }
       return;
     }
@@ -240,6 +311,7 @@ class Game {
         if (orb.collidesWith(this.player)) {
           orb.collected = true;
           this.score += CONFIG.ORB.POINTS;
+          Sound.success();
           this.floatingTexts.push(
             new FloatingText(orb.x, orb.y, `+${CONFIG.ORB.POINTS}`)
           );
@@ -284,6 +356,7 @@ class Game {
       this.particles = this.particles.filter((particle) => !particle.isExpired());
 
       if (!this.player.isInvulnerable() && this.hazard.collidesWith(this.player)) {
+        Sound.damage();
         this.lives -= 1;
         if (this.lives <= 0) {
           this.lives = 0;
@@ -305,6 +378,7 @@ class Game {
             this.levelConfig.steps[this.currentStepIndex]
           );
         } else {
+          Sound.win();
           this.recordLevelWin();
           this.state = CONFIG.STATES.WIN;
         }
@@ -354,6 +428,11 @@ class Game {
 
     if (this.state === CONFIG.STATES.MENU) {
       this.renderMenuScreen();
+      return;
+    }
+
+    if (this.state === CONFIG.STATES.HELP) {
+      this.renderHelpScreen();
       return;
     }
 
@@ -436,7 +515,37 @@ class Game {
 
     ctx.fillStyle = CONFIG.COLORS.SUBTEXT;
     ctx.font = "15px system-ui, -apple-system, sans-serif";
-    ctx.fillText("Move: WASD / Arrows  |  Pause: P", centerX, 510);
+    ctx.fillText("Move: WASD / Arrows  |  Pause: P  |  Help: H", centerX, 510);
+  }
+
+  renderHelpScreen() {
+    const { ctx } = this;
+    const centerX = CONFIG.CANVAS_WIDTH / 2;
+
+    ctx.fillStyle = CONFIG.COLORS.TITLE;
+    ctx.font = "bold 44px system-ui, -apple-system, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("HOW TO PLAY", centerX, 110);
+
+    const lines = [
+      "Move: WASD or Arrow Keys",
+      "Pause / Resume: P   |   Restart Level: R",
+      "Collect all orbiting orbs before the timer runs out.",
+      "Avoid the central hazard — you have 3 lives per level.",
+      "Linked pairs (Levels 2 & 5) must be collected within 4s.",
+      "Complete a level to unlock the next one (Keys 1-5)."
+    ];
+
+    ctx.fillStyle = CONFIG.COLORS.SUBTEXT;
+    ctx.font = "20px system-ui, -apple-system, sans-serif";
+    lines.forEach((line, index) => {
+      ctx.fillText(line, centerX, 200 + index * 42);
+    });
+
+    ctx.fillStyle = CONFIG.COLORS.ACCENT;
+    ctx.font = "20px system-ui, -apple-system, sans-serif";
+    ctx.fillText("Press H, ENTER, or ESC to Return", centerX, 500);
   }
 
   renderPlayingScreen() {
