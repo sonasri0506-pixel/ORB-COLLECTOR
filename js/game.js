@@ -7,8 +7,13 @@ class Game {
     this.lastTime = 0;
     this.elapsedTime = 0;
     this.player = new PlayerShip(
+      CONFIG.PLAYER.START_X,
+      CONFIG.PLAYER.START_Y
+    );
+    this.hazard = new Hazard(
       CONFIG.CANVAS_WIDTH / 2,
-      CONFIG.CANVAS_HEIGHT / 2
+      CONFIG.CANVAS_HEIGHT / 2,
+      CONFIG.HAZARD.RADIUS
     );
     this.loop = this.loop.bind(this);
   }
@@ -45,9 +50,10 @@ class Game {
         this.state = CONFIG.STATES.PLAYING;
         this.elapsedTime = 0;
         this.player.reset(
-          CONFIG.CANVAS_WIDTH / 2,
-          CONFIG.CANVAS_HEIGHT / 2
+          CONFIG.PLAYER.START_X,
+          CONFIG.PLAYER.START_Y
         );
+        this.hazard.reset();
       }
       return;
     }
@@ -59,6 +65,11 @@ class Game {
       }
       this.elapsedTime += dt;
       this.player.update(dt);
+      this.hazard.update(dt);
+
+      if (this.hazard.collidesWith(this.player)) {
+        this.state = CONFIG.STATES.LOSE;
+      }
       return;
     }
 
@@ -115,6 +126,7 @@ class Game {
 
   renderPlayingScreen() {
     const { ctx } = this;
+    this.hazard.render(ctx);
     this.player.render(ctx);
 
     ctx.fillStyle = CONFIG.COLORS.SUBTEXT;

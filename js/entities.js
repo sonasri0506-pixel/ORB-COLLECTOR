@@ -72,6 +72,51 @@ class PlayerShip {
   }
 }
 
+class Hazard {
+  constructor(x, y, radius = CONFIG.HAZARD.RADIUS) {
+    this.x = x;
+    this.y = y;
+    this.radius = radius;
+    this.pulseTimer = 0;
+  }
+
+  reset() {
+    this.pulseTimer = 0;
+  }
+
+  update(dt) {
+    this.pulseTimer += dt * CONFIG.HAZARD.PULSE_SPEED;
+  }
+
+  collidesWith(entity) {
+    const dx = entity.x - this.x;
+    const dy = entity.y - this.y;
+    const combinedRadius = this.radius + entity.radius;
+    return dx * dx + dy * dy <= combinedRadius * combinedRadius;
+  }
+
+  render(ctx) {
+    const pulseOffset = Math.sin(this.pulseTimer) * CONFIG.HAZARD.PULSE_AMPLITUDE;
+    const visualRadius = this.radius + pulseOffset;
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, visualRadius + 8, 0, Math.PI * 2);
+    ctx.fillStyle = CONFIG.COLORS.HAZARD_GLOW;
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, visualRadius, 0, Math.PI * 2);
+    ctx.fillStyle = CONFIG.COLORS.HAZARD_CORE;
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = "#ffd6de";
+    ctx.stroke();
+    ctx.restore();
+  }
+}
+
 const Entities = {
-  PlayerShip
+  PlayerShip,
+  Hazard
 };
