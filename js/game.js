@@ -389,6 +389,11 @@ class Game {
     if (this.state === CONFIG.STATES.PAUSED) {
       if (Input.wasPressed("KeyP")) {
         this.state = CONFIG.STATES.PLAYING;
+        return;
+      }
+      if (Input.wasPressed("Escape")) {
+        Sound.action();
+        this.state = CONFIG.STATES.MENU;
       }
       return;
     }
@@ -414,7 +419,8 @@ class Game {
         this.startLevel(this.level, false);
         return;
       }
-      if (Input.wasPressed("Enter")) {
+      if (Input.wasPressed("Enter") || Input.wasPressed("Escape")) {
+        Sound.action();
         this.state = CONFIG.STATES.MENU;
       }
     }

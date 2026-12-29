@@ -27,6 +27,12 @@ const Input = {
     window.addEventListener("blur", () => {
       this.clear();
     });
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        this.clear();
+      }
+    });
   },
 
   isDown(code) {
