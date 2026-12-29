@@ -376,6 +376,26 @@ class MovingBlocker extends Wall {
       this.vy = -Math.abs(this.vy);
     }
   }
+
+  renderPath(ctx) {
+    ctx.save();
+    ctx.strokeStyle = "rgba(159, 179, 217, 0.3)";
+    ctx.lineWidth = 2;
+    ctx.setLineDash([6, 6]);
+    ctx.beginPath();
+    if (this.vx !== 0) {
+      const centerY = this.y + this.height / 2;
+      ctx.moveTo(this.minX, centerY);
+      ctx.lineTo(this.maxX, centerY);
+    } else {
+      const centerX = this.x + this.width / 2;
+      ctx.moveTo(centerX, this.minY);
+      ctx.lineTo(centerX, this.maxY);
+    }
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.restore();
+  }
 }
 
 const Entities = {

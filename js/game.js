@@ -307,6 +307,11 @@ class Game {
       orb.renderOrbitRing(ctx);
     }
     for (const wall of this.walls) {
+      if (typeof wall.renderPath === "function") {
+        wall.renderPath(ctx);
+      }
+    }
+    for (const wall of this.walls) {
       wall.render(ctx);
     }
     this.hazard.render(ctx);

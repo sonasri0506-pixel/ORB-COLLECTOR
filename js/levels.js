@@ -85,5 +85,54 @@ const Levels = [
         { orbitRadius: 205, angle: (Math.PI * 7) / 4, angularSpeed: -0.95 }
       ]
     ]
+  },
+  {
+    level: 4,
+    timeLimit: 55,
+    hint: "Alternate rings spin in opposite directions — watch the moving blockers!",
+    walls: [
+      { x: 400, y: 80, width: 160, height: 20 },
+      { x: 400, y: 500, width: 160, height: 20 }
+    ],
+    movingBlockers: [
+      {
+        x: 210,
+        y: 160,
+        width: 24,
+        height: 90,
+        vx: 0,
+        vy: 150,
+        minX: 210,
+        maxX: 234,
+        minY: 110,
+        maxY: 490
+      },
+      {
+        x: 726,
+        y: 350,
+        width: 24,
+        height: 90,
+        vx: 0,
+        vy: -150,
+        minX: 726,
+        maxX: 750,
+        minY: 110,
+        maxY: 490
+      }
+    ],
+    steps: [
+      [
+        { orbitRadius: 115, angle: 0, angularSpeed: 1.2 },
+        { orbitRadius: 115, angle: (Math.PI * 2) / 3, angularSpeed: 1.2 },
+        { orbitRadius: 115, angle: (Math.PI * 4) / 3, angularSpeed: 1.2 },
+        { orbitRadius: 170, angle: 0, angularSpeed: -1.1 },
+        { orbitRadius: 170, angle: Math.PI / 2, angularSpeed: -1.1 },
+        { orbitRadius: 170, angle: Math.PI, angularSpeed: -1.1 },
+        { orbitRadius: 170, angle: (Math.PI * 3) / 2, angularSpeed: -1.1 },
+        { orbitRadius: 225, angle: Math.PI / 6, angularSpeed: 1.0 },
+        { orbitRadius: 225, angle: (Math.PI * 5) / 6, angularSpeed: 1.0 },
+        { orbitRadius: 225, angle: (Math.PI * 3) / 2, angularSpeed: 1.0 }
+      ]
+    ]
   }
 ];
