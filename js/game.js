@@ -8,6 +8,7 @@ class Game {
     this.timeLeft = CONFIG.LEVEL_TIME_LIMIT;
     this.level = 1;
     this.score = 0;
+    this.levelStartScore = 0;
     this.lives = CONFIG.PLAYER.LIVES;
     this.player = new PlayerShip(
       CONFIG.PLAYER.START_X,
@@ -79,22 +80,28 @@ class Game {
     requestAnimationFrame(this.loop);
   }
 
+  startLevel(levelNumber, resetScore = false) {
+    this.level = levelNumber;
+    if (resetScore) {
+      this.score = 0;
+      this.levelStartScore = 0;
+    } else {
+      this.score = this.levelStartScore;
+    }
+    this.timeLeft = CONFIG.LEVEL_TIME_LIMIT;
+    this.lives = CONFIG.PLAYER.LIVES;
+    this.player.reset(CONFIG.PLAYER.START_X, CONFIG.PLAYER.START_Y, 0);
+    this.hazard.reset();
+    this.orbs = this.createOrbs();
+    this.walls = this.createWalls();
+    this.floatingTexts = [];
+    this.state = CONFIG.STATES.PLAYING;
+  }
+
   update(dt) {
     if (this.state === CONFIG.STATES.MENU) {
       if (Input.wasPressed("Enter")) {
-        this.state = CONFIG.STATES.PLAYING;
-        this.timeLeft = CONFIG.LEVEL_TIME_LIMIT;
-        this.level = 1;
-        this.score = 0;
-        this.lives = CONFIG.PLAYER.LIVES;
-        this.player.reset(
-          CONFIG.PLAYER.START_X,
-          CONFIG.PLAYER.START_Y,
-          0
-        );
-        this.hazard.reset();
-        this.orbs = this.createOrbs();
-        this.floatingTexts = [];
+        this.startLevel(1, true);
       }
       return;
     }
@@ -154,7 +161,27 @@ class Game {
       return;
     }
 
-    if (this.state === CONFIG.STATES.WIN || this.state === CONFIG.STATES.LOSE) {
+    if (this.state === CONFIG.STATES.WIN) {
+      if (Input.wasPressed("KeyR")) {
+        this.startLevel(this.level, false);
+        return;
+      }
+      if (Input.wasPressed("Enter")) {
+        if (this.level < CONFIG.TOTAL_LEVELS) {
+          this.levelStartScore = this.score;
+          this.startLevel(this.level + 1, false);
+        } else {
+          this.state = CONFIG.STATES.MENU;
+        }
+      }
+      return;
+    }
+
+    if (this.state === CONFIG.STATES.LOSE) {
+      if (Input.wasPressed("KeyR")) {
+        this.startLevel(this.level, false);
+        return;
+      }
       if (Input.wasPressed("Enter")) {
         this.state = CONFIG.STATES.MENU;
       }
@@ -189,12 +216,30 @@ class Game {
     }
 
     if (this.state === CONFIG.STATES.WIN) {
-      this.renderCenteredScreen("YOU WIN!", "Press ENTER for Menu");
+      this.renderPlayingScreen();
+      ctx.fillStyle = CONFIG.COLORS.OVERLAY;
+      ctx.fillRect(0, 0, CONFIG.CANVAS_WIDTH, CONFIG.CANVAS_HEIGHT);
+      const nextAction =
+        this.level < CONFIG.TOTAL_LEVELS
+          ? "Press ENTER for Next Level"
+          : "All Levels Complete! Press ENTER for Menu";
+      this.renderCenteredScreen(
+        `LEVEL ${this.level} CLEAR!`,
+        nextAction,
+        `Score: ${this.score}  |  Press R to Restart Level`
+      );
       return;
     }
 
     if (this.state === CONFIG.STATES.LOSE) {
-      this.renderCenteredScreen("GAME OVER", "Press ENTER for Menu");
+      this.renderPlayingScreen();
+      ctx.fillStyle = CONFIG.COLORS.OVERLAY;
+      ctx.fillRect(0, 0, CONFIG.CANVAS_WIDTH, CONFIG.CANVAS_HEIGHT);
+      this.renderCenteredScreen(
+        "GAME OVER",
+        "Press R to Restart Level",
+        `Score: ${this.score}  |  Press ENTER for Menu`
+      );
     }
   }
 
