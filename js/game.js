@@ -5,7 +5,8 @@ class Game {
     this.running = false;
     this.state = CONFIG.STATES.MENU;
     this.lastTime = 0;
-    this.elapsedTime = 0;
+    this.timeLeft = CONFIG.LEVEL_TIME_LIMIT;
+    this.level = 1;
     this.score = 0;
     this.lives = CONFIG.PLAYER.LIVES;
     this.player = new PlayerShip(
@@ -82,7 +83,8 @@ class Game {
     if (this.state === CONFIG.STATES.MENU) {
       if (Input.wasPressed("Enter")) {
         this.state = CONFIG.STATES.PLAYING;
-        this.elapsedTime = 0;
+        this.timeLeft = CONFIG.LEVEL_TIME_LIMIT;
+        this.level = 1;
         this.score = 0;
         this.lives = CONFIG.PLAYER.LIVES;
         this.player.reset(
@@ -102,7 +104,11 @@ class Game {
         this.state = CONFIG.STATES.PAUSED;
         return;
       }
-      this.elapsedTime += dt;
+      this.timeLeft = Math.max(0, this.timeLeft - dt);
+      if (this.timeLeft <= 0) {
+        this.state = CONFIG.STATES.LOSE;
+        return;
+      }
       this.player.update(dt, this.walls);
       this.hazard.update(dt);
       for (const orb of this.orbs) {
@@ -209,12 +215,14 @@ class Game {
       text.render(ctx);
     }
 
+    const orbsLeft = this.orbs.filter((orb) => !orb.collected).length;
+
     ctx.fillStyle = CONFIG.COLORS.SUBTEXT;
     ctx.font = "16px system-ui, -apple-system, sans-serif";
     ctx.textAlign = "left";
     ctx.textBaseline = "top";
     ctx.fillText(
-      `Lives: ${this.lives}  |  Score: ${this.score}  |  Time: ${this.elapsedTime.toFixed(1)}s  |  Move: WASD / Arrows  |  P: Pause`,
+      `Level: ${this.level}/${CONFIG.TOTAL_LEVELS}  |  Score: ${this.score}  |  Orbs Left: ${orbsLeft}  |  Lives: ${this.lives}  |  Time: ${Math.ceil(this.timeLeft)}s`,
       16,
       16
     );
