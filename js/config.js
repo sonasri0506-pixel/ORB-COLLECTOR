@@ -4,6 +4,7 @@ const CONFIG = {
   TITLE: "ORB COLLECTOR",
   TOTAL_LEVELS: 5,
   LEVEL_TIME_LIMIT: 45,
+  STORAGE_KEY: "orb_collector_progress_v1",
   MAX_DELTA_TIME: 0.033,
   PLAYER: {
     RADIUS: 12,

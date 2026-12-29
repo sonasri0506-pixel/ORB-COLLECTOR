@@ -25,7 +25,56 @@ class Game {
     this.orbs = [];
     this.walls = [];
     this.floatingTexts = [];
+    this.unlockedLevel = 1;
+    this.bestScores = {};
+    this.loadProgress();
     this.loop = this.loop.bind(this);
+  }
+
+  loadProgress() {
+    try {
+      const raw = window.localStorage.getItem(CONFIG.STORAGE_KEY);
+      if (!raw) {
+        return;
+      }
+      const data = JSON.parse(raw);
+      if (
+        typeof data.unlockedLevel === "number" &&
+        data.unlockedLevel >= 1 &&
+        data.unlockedLevel <= CONFIG.TOTAL_LEVELS
+      ) {
+        this.unlockedLevel = data.unlockedLevel;
+      }
+      if (data.bestScores && typeof data.bestScores === "object") {
+        this.bestScores = data.bestScores;
+      }
+    } catch (error) {
+      this.unlockedLevel = 1;
+      this.bestScores = {};
+    }
+  }
+
+  saveProgress() {
+    try {
+      const payload = JSON.stringify({
+        unlockedLevel: this.unlockedLevel,
+        bestScores: this.bestScores
+      });
+      window.localStorage.setItem(CONFIG.STORAGE_KEY, payload);
+    } catch (error) {
+      // Ignore storage errors when localStorage is unavailable.
+    }
+  }
+
+  recordLevelWin() {
+    const prevBest = this.bestScores[this.level] || 0;
+    if (this.score > prevBest) {
+      this.bestScores[this.level] = this.score;
+    }
+    if (this.level >= this.unlockedLevel && this.level < CONFIG.TOTAL_LEVELS) {
+      this.unlockedLevel = this.level + 1;
+    }
+    this.saveProgress();
   }
 
   getLevelConfig(levelNumber) {
@@ -121,6 +170,13 @@ class Game {
     if (this.state === CONFIG.STATES.MENU) {
       if (Input.wasPressed("Enter")) {
         this.startLevel(1, true);
+        return;
+      }
+      for (let i = 1; i <= CONFIG.TOTAL_LEVELS; i++) {
+        if (Input.wasPressed(`Digit${i}`) && i <= this.unlockedLevel) {
+          this.startLevel(i, true);
+          return;
+        }
       }
       return;
     }
@@ -206,6 +262,7 @@ class Game {
             this.levelConfig.steps[this.currentStepIndex]
           );
         } else {
+          this.recordLevelWin();
           this.state = CONFIG.STATES.WIN;
         }
       }
@@ -252,11 +309,7 @@ class Game {
     ctx.fillRect(0, 0, CONFIG.CANVAS_WIDTH, CONFIG.CANVAS_HEIGHT);
 
     if (this.state === CONFIG.STATES.MENU) {
-      this.renderCenteredScreen(
-        CONFIG.TITLE,
-        "Press ENTER to Start",
-        "Controls: P to Pause"
-      );
+      this.renderMenuScreen();
       return;
     }
 
@@ -299,6 +352,36 @@ class Game {
         `Score: ${this.score}  |  Press ENTER for Menu`
       );
     }
+  }
+
+  renderMenuScreen() {
+    const { ctx } = this;
+    const centerX = CONFIG.CANVAS_WIDTH / 2;
+
+    ctx.fillStyle = CONFIG.COLORS.TITLE;
+    ctx.font = "bold 52px system-ui, -apple-system, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(CONFIG.TITLE, centerX, 130);
+
+    ctx.fillStyle = CONFIG.COLORS.ACCENT;
+    ctx.font = "22px system-ui, -apple-system, sans-serif";
+    ctx.fillText("Press ENTER for Level 1  |  Keys 1-5 to Select Level", centerX, 190);
+
+    ctx.font = "18px system-ui, -apple-system, sans-serif";
+    for (let i = 1; i <= CONFIG.TOTAL_LEVELS; i++) {
+      const unlocked = i <= this.unlockedLevel;
+      const best = this.bestScores[i] || 0;
+      const label = unlocked
+        ? `[${i}] Level ${i}  —  Best: ${best}`
+        : `[${i}] Level ${i}  —  LOCKED`;
+      ctx.fillStyle = unlocked ? CONFIG.COLORS.TITLE : CONFIG.COLORS.SUBTEXT;
+      ctx.fillText(label, centerX, 260 + (i - 1) * 38);
+    }
+
+    ctx.fillStyle = CONFIG.COLORS.SUBTEXT;
+    ctx.font = "15px system-ui, -apple-system, sans-serif";
+    ctx.fillText("Move: WASD / Arrows  |  Pause: P", centerX, 510);
   }
 
   renderPlayingScreen() {
