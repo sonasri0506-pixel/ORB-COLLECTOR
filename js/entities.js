@@ -6,6 +6,7 @@ class PlayerShip {
     this.speed = CONFIG.PLAYER.SPEED;
     this.angle = -Math.PI / 2;
     this.invulnerableTimer = 0;
+    this.trail = [];
   }
 
   reset(x, y, invulnerableDuration = 0) {
@@ -13,6 +14,7 @@ class PlayerShip {
     this.y = y;
     this.angle = -Math.PI / 2;
     this.invulnerableTimer = invulnerableDuration;
+    this.trail = [];
   }
 
   isInvulnerable() {
@@ -52,6 +54,12 @@ class PlayerShip {
       this.resolveWallsY(walls);
 
       this.angle = Math.atan2(dy, dx);
+      this.trail.push({ x: this.x, y: this.y });
+      if (this.trail.length > CONFIG.VISUALS.TRAIL_LENGTH) {
+        this.trail.shift();
+      }
+    } else if (this.trail.length > 0) {
+      this.trail.shift();
     }
 
     this.x = Math.max(
@@ -331,6 +339,19 @@ class Wall {
   }
 
   render(ctx) {
+    if (this.trail.length > 1) {
+      ctx.save();
+      for (let i = 0; i < this.trail.length; i++) {
+        const point = this.trail[i];
+        const ratio = (i + 1) / this.trail.length;
+        ctx.beginPath();
+        ctx.arc(point.x, point.y, this.radius * 0.45 * ratio, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(92, 225, 230, ${ratio * 0.35})`;
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
     if (this.isInvulnerable() && Math.floor(this.invulnerableTimer * 12) % 2 === 0) {
       return;
     }
@@ -398,11 +419,46 @@ class MovingBlocker extends Wall {
   }
 }
 
+class Particle {
+  constructor(x, y, vx, vy, life, color) {
+    this.x = x;
+    this.y = y;
+    this.vx = vx;
+    this.vy = vy;
+    this.life = life;
+    this.maxLife = life;
+    this.color = color;
+    this.radius = 2.5;
+  }
+
+  update(dt) {
+    this.life -= dt;
+    this.x += this.vx * dt;
+    this.y += this.vy * dt;
+  }
+
+  isExpired() {
+    return this.life <= 0;
+  }
+
+  render(ctx) {
+    const alpha = Math.max(0, this.life / this.maxLife);
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = this.color;
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+}
+
 const Entities = {
   PlayerShip,
   Hazard,
   Orb,
   FloatingText,
   Wall,
-  MovingBlocker
+  MovingBlocker,
+  Particle
 };

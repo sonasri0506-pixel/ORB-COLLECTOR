@@ -31,6 +31,12 @@ const CONFIG = {
     DURATION: 0.75,
     RISE_SPEED: 36
   },
+  VISUALS: {
+    STAR_COUNT: 70,
+    TRAIL_LENGTH: 12,
+    MAX_PARTICLES: 200,
+    PARTICLES_PER_ORB: 14
+  },
   STATES: {
     MENU: "MENU",
     PLAYING: "PLAYING",

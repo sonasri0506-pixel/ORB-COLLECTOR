@@ -25,10 +25,46 @@ class Game {
     this.orbs = [];
     this.walls = [];
     this.floatingTexts = [];
+    this.particles = [];
+    this.stars = this.createStars();
     this.unlockedLevel = 1;
     this.bestScores = {};
     this.loadProgress();
     this.loop = this.loop.bind(this);
+  }
+
+  createStars() {
+    const stars = [];
+    for (let i = 0; i < CONFIG.VISUALS.STAR_COUNT; i++) {
+      stars.push({
+        x: Math.random() * CONFIG.CANVAS_WIDTH,
+        y: Math.random() * CONFIG.CANVAS_HEIGHT,
+        radius: 0.8 + Math.random() * 1.4,
+        alpha: 0.25 + Math.random() * 0.55
+      });
+    }
+    return stars;
+  }
+
+  spawnCollectionParticles(x, y) {
+    const count = CONFIG.VISUALS.PARTICLES_PER_ORB;
+    for (let i = 0; i < count; i++) {
+      if (this.particles.length >= CONFIG.VISUALS.MAX_PARTICLES) {
+        this.particles.shift();
+      }
+      const angle = (Math.PI * 2 * i) / count + Math.random() * 0.3;
+      const speed = 55 + Math.random() * 95;
+      this.particles.push(
+        new Particle(
+          x,
+          y,
+          Math.cos(angle) * speed,
+          Math.sin(angle) * speed,
+          0.45 + Math.random() * 0.25,
+          CONFIG.COLORS.ORB_CORE
+        )
+      );
+    }
   }
 
   loadProgress() {
@@ -163,6 +199,7 @@ class Game {
     this.orbs = this.createOrbsFromStep(this.levelConfig.steps[0]);
     this.walls = this.createWallsFromLevel(this.levelConfig);
     this.floatingTexts = [];
+    this.particles = [];
     this.state = CONFIG.STATES.PLAYING;
   }
 
@@ -206,6 +243,7 @@ class Game {
           this.floatingTexts.push(
             new FloatingText(orb.x, orb.y, `+${CONFIG.ORB.POINTS}`)
           );
+          this.spawnCollectionParticles(orb.x, orb.y);
           if (this.levelConfig.dualTargetWindow && this.pairTimer === null) {
             this.pairTimer = this.levelConfig.dualTargetWindow;
           }
@@ -239,6 +277,11 @@ class Game {
         text.update(dt);
       }
       this.floatingTexts = this.floatingTexts.filter((text) => !text.isExpired());
+
+      for (const particle of this.particles) {
+        particle.update(dt);
+      }
+      this.particles = this.particles.filter((particle) => !particle.isExpired());
 
       if (!this.player.isInvulnerable() && this.hazard.collidesWith(this.player)) {
         this.lives -= 1;
@@ -307,6 +350,7 @@ class Game {
     const { ctx } = this;
     ctx.fillStyle = CONFIG.COLORS.BACKGROUND;
     ctx.fillRect(0, 0, CONFIG.CANVAS_WIDTH, CONFIG.CANVAS_HEIGHT);
+    this.renderStars(ctx);
 
     if (this.state === CONFIG.STATES.MENU) {
       this.renderMenuScreen();
@@ -352,6 +396,17 @@ class Game {
         `Score: ${this.score}  |  Press ENTER for Menu`
       );
     }
+  }
+
+  renderStars(ctx) {
+    ctx.save();
+    for (const star of this.stars) {
+      ctx.fillStyle = `rgba(232, 238, 252, ${star.alpha})`;
+      ctx.beginPath();
+      ctx.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
   }
 
   renderMenuScreen() {
@@ -402,6 +457,9 @@ class Game {
       orb.render(ctx);
     }
     this.player.render(ctx);
+    for (const particle of this.particles) {
+      particle.render(ctx);
+    }
     for (const text of this.floatingTexts) {
       text.render(ctx);
     }
